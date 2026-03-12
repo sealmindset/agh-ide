@@ -1,0 +1,94 @@
+{
+  "project_name": "AGH IDE",
+  "purpose": "VS Code extension that provides inline security scanning (secrets, SAST, SCA, IaC) with a findings sidebar, policy evaluation, and optional server sync for team collaboration.",
+  "project_type": "extension",
+  "active_tiers": [0, 2],
+  "features": [
+    "Multi-scanner support (gitleaks, semgrep, trivy, checkov)",
+    "Inline diagnostic highlights in editor",
+    "Findings sidebar grouped by severity/category/file",
+    "Scanner availability status panel",
+    "Policy evaluation from policy.yaml",
+    "Server sync (push findings, pull findings, pull policies)",
+    "Scan on save (optional)",
+    "Custom scanner plugin support via settings",
+    "Severity filtering"
+  ],
+  "users": {
+    "description": "Developers using VS Code who want security scanning integrated into their editor",
+    "types": ["developer"],
+    "estimated_count": "team-scale",
+    "internal_or_external": "internal"
+  },
+  "auth": {
+    "needed": false,
+    "provider": "API token via VS Code SecretStorage (for optional server sync)",
+    "session_length": "persistent"
+  },
+  "roles": [],
+  "permissions": {},
+  "stack": {
+    "frontend": "VS Code TreeView + DiagnosticCollection",
+    "backend": "N/A (extension runs in VS Code host process)",
+    "database": "N/A (VS Code settings + SecretStorage)",
+    "orm": "N/A",
+    "validation": "TypeScript type system",
+    "sessions": "N/A",
+    "language": "TypeScript",
+    "build_tool": "esbuild",
+    "runtime": "VS Code Extension Host (Node.js)"
+  },
+  "app_type": "vscode-extension",
+  "multi_tenancy": {
+    "needed": false,
+    "tenant_type": ""
+  },
+  "ai_features": {
+    "needed": false,
+    "description": "",
+    "usage_level": "none",
+    "prompt_count_estimate": 0,
+    "prompts": [],
+    "agents": [],
+    "models": [],
+    "who_edits_prompts": "developers",
+    "prompt_management_tier": 0
+  },
+  "compliance": [],
+  "special_features": [
+    "Plugin architecture for custom scanners",
+    "SARIF format parsing",
+    "Policy-as-code evaluation"
+  ],
+  "mock_services": {
+    "mock_oidc": { "needed": false },
+    "mock_github": { "needed": false },
+    "mock_cribl": { "needed": false },
+    "mock_jira": { "needed": false },
+    "mock_tempo": { "needed": false },
+    "custom_mocks": []
+  },
+  "integrations": [
+    {
+      "system": "AuditGitHub Server",
+      "data": "Findings, policies",
+      "direction": "both"
+    }
+  ],
+  "deployment": {
+    "target": "VS Code Marketplace / VSIX",
+    "containerize": false,
+    "prototype_only": false
+  },
+  "pages": [],
+  "prompts_to_run": [],
+  "skipped_guardrails": {
+    "oidc_auth": "VS Code extension -- auth handled via API token in SecretStorage, not OIDC",
+    "database_rbac": "No database -- extension uses VS Code settings and server API for configuration",
+    "docker_compose": "VS Code extensions run in the editor runtime, not containers",
+    "seed_data": "No database to seed",
+    "standard_ui_components": "Extension uses VS Code TreeView and DiagnosticCollection, not web UI components",
+    "mock_services": "No OIDC or external service mocks needed -- server sync is optional and uses API token",
+    "multi_tenancy": "Single-user extension running locally in VS Code"
+  }
+}

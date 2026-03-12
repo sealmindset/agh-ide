@@ -1,0 +1,244 @@
+{
+  "name": "agh-ide",
+  "displayName": "AGH IDE",
+  "description": "AI-powered security scanner for VS Code — secrets, SAST, SCA, and IaC scanning with inline highlights and a findings sidebar.",
+  "version": "0.1.0",
+  "publisher": "sleepnumber",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Linters",
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "scanner",
+    "sast",
+    "sca",
+    "secrets",
+    "iac",
+    "vulnerability",
+    "gitleaks",
+    "semgrep",
+    "trivy",
+    "checkov"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agh-ide.scanWorkspace",
+        "title": "AGH: Scan Workspace",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "agh-ide.scanFile",
+        "title": "AGH: Scan Current File",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "agh-ide.clearFindings",
+        "title": "AGH: Clear All Findings",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "agh-ide.syncServer",
+        "title": "AGH: Sync with Server",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "agh-ide.pullPolicies",
+        "title": "AGH: Pull Policies from Server",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "agh-ide.checkPolicy",
+        "title": "AGH: Check Policy",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "agh-ide.showFindingDetail",
+        "title": "AGH: Show Finding Detail"
+      },
+      {
+        "command": "agh-ide.listScanners",
+        "title": "AGH: List Registered Scanners"
+      },
+      {
+        "command": "agh-ide.setToken",
+        "title": "AGH: Set Server API Token",
+        "icon": "$(key)"
+      },
+      {
+        "command": "agh-ide.deleteToken",
+        "title": "AGH: Remove Server API Token",
+        "icon": "$(trash)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agh-ide",
+          "title": "AGH IDE",
+          "icon": "resources/shield.svg"
+        }
+      ]
+    },
+    "views": {
+      "agh-ide": [
+        {
+          "id": "agh-ide.findings",
+          "name": "Findings"
+        },
+        {
+          "id": "agh-ide.scanners",
+          "name": "Scanners"
+        },
+        {
+          "id": "agh-ide.policy",
+          "name": "Policy Status"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "agh-ide.findings",
+        "contents": "No findings yet.\n[Scan Workspace](command:agh-ide.scanWorkspace)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agh-ide.scanWorkspace",
+          "when": "view == agh-ide.findings",
+          "group": "navigation"
+        },
+        {
+          "command": "agh-ide.clearFindings",
+          "when": "view == agh-ide.findings",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "agh-ide.scanFile",
+          "group": "agh-ide"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AGH IDE",
+      "properties": {
+        "agh-ide.scanners.secrets.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable secrets scanning (gitleaks)"
+        },
+        "agh-ide.scanners.sast.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable static analysis scanning (semgrep)"
+        },
+        "agh-ide.scanners.deps.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable dependency vulnerability scanning (trivy)"
+        },
+        "agh-ide.scanners.iac.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable infrastructure-as-code scanning (checkov)"
+        },
+        "agh-ide.scanners.custom": {
+          "type": "array",
+          "default": [],
+          "description": "Custom scanner definitions. Each entry: { id, name, command, args, parser }",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "command": { "type": "string" },
+              "args": { "type": "array", "items": { "type": "string" } },
+              "parser": { "type": "string", "enum": ["sarif", "json", "csv", "regex"] },
+              "categories": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "agh-ide.scanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically scan files when saved"
+        },
+        "agh-ide.severityFilter": {
+          "type": "string",
+          "default": "info",
+          "enum": ["critical", "high", "medium", "low", "info"],
+          "description": "Minimum severity to display"
+        },
+        "agh-ide.server.url": {
+          "type": "string",
+          "default": "",
+          "description": "AuditGitHub server URL (leave empty for standalone mode)"
+        },
+        "agh-ide.server.organizationId": {
+          "type": "string",
+          "default": "",
+          "description": "Organization ID for server sync"
+        },
+        "agh-ide.policy.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to local policy.yaml file (leave empty to use workspace root)"
+        },
+        "agh-ide.scanners.paths.gitleaks": {
+          "type": "string",
+          "default": "gitleaks",
+          "description": "Path to gitleaks binary"
+        },
+        "agh-ide.scanners.paths.semgrep": {
+          "type": "string",
+          "default": "semgrep",
+          "description": "Path to semgrep binary"
+        },
+        "agh-ide.scanners.paths.trivy": {
+          "type": "string",
+          "default": "trivy",
+          "description": "Path to trivy binary"
+        },
+        "agh-ide.scanners.paths.checkov": {
+          "type": "string",
+          "default": "checkov",
+          "description": "Path to checkov binary"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "lint": "eslint src --ext ts",
+    "test": "node --import tsx/esm test/runTests.ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.95.0",
+    "@typescript-eslint/eslint-plugin": "^8.30.0",
+    "@typescript-eslint/parser": "^8.30.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0"
+  }
+}
